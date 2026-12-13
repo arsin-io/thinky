@@ -114,6 +114,39 @@ fn draw_beside_rail_and_edit_text(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn toolbar_shortcuts(cx: &mut TestAppContext) {
+    let (_dir, view, cx) = window(cx);
+    for (key, tool) in [
+        ("h", crate::Tool::Pan),
+        ("r", crate::Tool::Rectangle),
+        ("a", crate::Tool::Arrow),
+        ("t", crate::Tool::Text),
+        ("v", crate::Tool::Select),
+    ] {
+        cx.simulate_keystrokes(key);
+        cx.update(|_, cx| assert!(view.read(cx).tool == tool));
+    }
+    // Platform shortcuts must not be treated as tool shortcuts.
+    cx.simulate_keystrokes("cmd-a");
+    cx.update(|_, cx| assert!(view.read(cx).tool == crate::Tool::Select));
+
+    cx.simulate_keystrokes("r");
+    drag(cx, pos(110., 150.), pos(210., 240.));
+    cx.update(|_, cx| {
+        assert_eq!(view.read(cx).doc().objects.len(), 1);
+        assert!(view.read(cx).selected.is_some());
+    });
+    cx.simulate_keystrokes("cmd-d");
+    cx.update(|_, cx| assert_eq!(view.read(cx).doc().objects.len(), 2));
+    cx.simulate_keystrokes("backspace");
+    cx.update(|_, cx| {
+        let t = view.read(cx);
+        assert_eq!(t.doc().objects.len(), 1);
+        assert!(t.selected.is_none());
+    });
+}
+
+#[gpui::test]
 fn clipboard_camera_and_workspace_switch(cx: &mut TestAppContext) {
     use gpui::{ClipboardItem, Image, ImageFormat, ScrollDelta, ScrollWheelEvent, px, size};
     let (_dir, view, cx) = window(cx);

@@ -55,6 +55,25 @@ impl Tool {
             Self::Text => "text",
         }
     }
+    fn shortcut(self) -> &'static str {
+        match self {
+            Self::Select => "V",
+            Self::Pan => "H",
+            Self::Rectangle => "R",
+            Self::Arrow => "A",
+            Self::Text => "T",
+        }
+    }
+    fn from_key(key: &str) -> Option<Self> {
+        Some(match key {
+            "v" => Self::Select,
+            "h" => Self::Pan,
+            "r" => Self::Rectangle,
+            "a" => Self::Arrow,
+            "t" => Self::Text,
+            _ => return None,
+        })
+    }
 }
 #[derive(Clone, Copy)]
 enum Drag {
@@ -541,6 +560,10 @@ impl Thinky {
         } else if self.gesture.is_some() {
             return;
         } else {
+            let plain = !k.modifiers.platform
+                && !k.modifiers.control
+                && !k.modifiers.alt
+                && !k.modifiers.shift;
             match (k.modifiers.platform, k.key.as_str()) {
                 (true, "v") => {
                     if let Err(e) = self.paste(window, cx) {
@@ -556,8 +579,18 @@ impl Thinky {
                         .zoom_at(1., v.center(), v.origin);
                     self.save();
                 }
-                (false, "delete" | "backspace") => self.delete(),
-                (false, "space") => self.space = true,
+                (true, "d") => self.duplicate(),
+                (false, key) if plain => {
+                    if let Some(tool) = Tool::from_key(key) {
+                        self.tool = tool;
+                    } else {
+                        match key {
+                            "delete" | "backspace" => self.delete(),
+                            "space" => self.space = true,
+                            _ => return,
+                        }
+                    }
+                }
                 _ => return,
             }
         }

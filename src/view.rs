@@ -84,7 +84,10 @@ fn close_tab_button(index: usize, t: &'static theme::Theme) -> Stateful<Div> {
         .cursor_pointer()
         .hover(|s| s.bg(t.workspace_hover))
         .active(|s| s.bg(t.workspace_active_surface))
-        .tooltip(move |_, cx| cx.new(|_| crate::chrome::Tip("Close workspace", t)).into())
+        .tooltip(move |_, cx| {
+            cx.new(|_| crate::chrome::Tip("Close workspace", None, t))
+                .into()
+        })
         .child(
             svg()
                 .path("close")
@@ -255,16 +258,16 @@ impl Thinky {
             .gap(px(3.))
             .when(object, |s| {
                 s.child(
-                    button("duplicate", "Duplicate selection", false, t).on_click(cx.listener(
-                        |this, _, _, cx| {
+                    button("duplicate", "Duplicate selection", Some("⌘D"), false, t).on_click(
+                        cx.listener(|this, _, _, cx| {
                             this.duplicate();
                             cx.notify();
-                        },
-                    )),
+                        }),
+                    ),
                 )
             })
             .child(
-                button("delete", "Delete selection", false, t).on_click(cx.listener(
+                button("delete", "Delete selection", Some("⌫"), false, t).on_click(cx.listener(
                     |this, _, _, cx| {
                         this.delete();
                         cx.notify();

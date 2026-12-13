@@ -25,6 +25,8 @@ Image paste: use the actual macOS screenshot/image clipboard, including screensh
 | Input | Behavior |
 | --- | --- |
 | Cmd-V | Paste image into active workspace |
+| V / H / R / A / T | Activate Select / Pan / Rectangle / Arrow / Text tool |
+| Cmd-D | Duplicate selected object |
 | Click object (Select tool) | Select topmost object |
 | Drag object (Select tool) | Move object |
 | Click empty canvas | Deselect |

@@ -49,6 +49,7 @@ impl ToolRail {
 fn rail_button(
     icon: &'static str,
     label: &'static str,
+    shortcut: Option<&'static str>,
     selected: bool,
     t: &'static theme::Theme,
 ) -> Stateful<Div> {
@@ -65,7 +66,7 @@ fn rail_button(
         .when(selected, |s| s.bg(t.toolbar_pressed))
         .when(!selected, |s| s.hover(|s| s.bg(t.toolbar_hover)))
         .active(|s| s.bg(t.toolbar_pressed))
-        .tooltip(move |_, cx| cx.new(|_| chrome::Tip(label, t)).into())
+        .tooltip(move |_, cx| cx.new(|_| chrome::Tip(label, shortcut, t)).into())
         .child(svg().path(icon).size(px(18.)).text_color(t.chrome_text))
 }
 
@@ -82,7 +83,7 @@ impl Thinky {
         } else {
             "Collapse tools · drag to move"
         };
-        let handle = rail_button("rail-handle", hint, false, t)
+        let handle = rail_button("rail-handle", hint, None, false, t)
             .flex_none()
             .cursor(CursorStyle::OpenHand)
             .on_mouse_down(
@@ -127,14 +128,19 @@ impl Thinky {
                 );
                 for &tool in group {
                     rail = rail.child(
-                        rail_button(tool.icon(), tool.label(), tool == self.tool, t).on_click(
-                            cx.listener(move |this, _, win, cx| {
-                                this.finish_edit(cx);
-                                this.focus.focus(win);
-                                this.tool = tool;
-                                cx.notify();
-                            }),
-                        ),
+                        rail_button(
+                            tool.icon(),
+                            tool.label(),
+                            Some(tool.shortcut()),
+                            tool == self.tool,
+                            t,
+                        )
+                        .on_click(cx.listener(move |this, _, win, cx| {
+                            this.finish_edit(cx);
+                            this.focus.focus(win);
+                            this.tool = tool;
+                            cx.notify();
+                        })),
                     );
                 }
             }

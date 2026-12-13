@@ -2,7 +2,7 @@
 
 A native infinite canvas for images, rectangles, plain text and directed connections. Workspaces have independent documents and camera bookmarks. Thinky reopens the most recently active workspace, or the workspace overview when none is open, and follows macOS light or dark appearance.
 
-![Thinky workspace with connected notes, a white canvas and the vertical tool rail](screenshots/readme.png)
+![Thinky workspace with connected notes, a selected image, the vertical tool rail and the contextual toolbar](screenshots/readme.png)
 
 ## Run on Apple Silicon
 
@@ -21,10 +21,10 @@ GPUI is pinned to the official **0.2.2** release with `runtime_shaders` and `fon
 ## Use
 
 - **Workspaces:** click **+** for new and open actions. The overview icon after the window controls shows the overview without closing tabs. Click a tab to switch, double-click its label to rename it, or close it with its × button. Closing a workspace keeps its document and camera saved; closing the last one returns to the overview.
-- **Tools:** the vertical rail starts at the canvas’s upper right. Click its first icon to collapse or expand it, or drag that icon to move it. The active tool continues working while collapsed.
+- **Tools:** the vertical rail starts at the canvas’s upper right. Click its first icon to collapse or expand it, or drag that icon to move it. Press V, H, R, A or T to switch between Select, Pan, Rectangle, Arrow and Text; tooltips show each shortcut. The active tool continues working while collapsed.
 - **Navigate:** scroll to pan, hold Space to drag-pan, or drag empty space with Select. Cmd-scroll zooms at the pointer; Cmd-0 restores 100% around the viewport center. GPUI 0.2.2 does not expose native magnification events.
 - **Create:** Cmd-V pastes a clipboard image. Drag with Rectangle. Drag with Arrow from one object to another, or drag the selected object’s small right-edge connector. Click with Text, or double-click empty space with Select. Double-click existing text in Select to edit inline.
-- **Arrange:** drag objects with Select. The floating selection controls duplicate or delete an object. Click a connection to select and delete it. Escape cancels the current drag; otherwise it clears selection and returns to Select. Inside a text field, typing and clipboard commands belong to the editor.
+- **Arrange:** drag objects with Select. The floating selection controls duplicate or delete an object; Cmd-D also duplicates, and Delete or Backspace deletes the selection. Click a connection to select and delete it. Escape cancels the current drag; otherwise it clears selection and returns to Select. Inside a text field, typing and clipboard commands belong to the editor.
 
 ## Local data
 

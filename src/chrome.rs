@@ -94,6 +94,7 @@ pub fn surface(t: &'static Theme) -> Div {
 pub fn button(
     id: &'static str,
     label: &'static str,
+    shortcut: Option<&'static str>,
     active: bool,
     t: &'static Theme,
 ) -> Stateful<Div> {
@@ -118,7 +119,7 @@ pub fn button(
             s.hover(|s| s.bg(t.toolbar_hover))
                 .active(|s| s.bg(t.toolbar_pressed))
         })
-        .tooltip(move |_, cx| cx.new(|_| Tip(label, t)).into())
+        .tooltip(move |_, cx| cx.new(|_| Tip(label, shortcut, t)).into())
         .child(svg().path(id).size(px(18.)).text_color(ink))
 }
 pub fn overview_button(active: bool, t: &'static Theme) -> Stateful<Div> {
@@ -135,7 +136,7 @@ pub fn overview_button(active: bool, t: &'static Theme) -> Stateful<Div> {
         .when(active, |s| s.bg(t.workspace_active_surface))
         .hover(|s| s.bg(t.workspace_hover))
         .active(|s| s.bg(t.workspace_active_surface))
-        .tooltip(move |_, cx| cx.new(|_| Tip("Workspace overview", t)).into())
+        .tooltip(move |_, cx| cx.new(|_| Tip("Workspace overview", None, t)).into())
         .child(svg().path("overview").size(px(16.)).text_color(if active {
             t.chrome_text
         } else {
@@ -169,7 +170,7 @@ pub fn new_workspace_button(t: &'static Theme) -> Stateful<Div> {
         .cursor_pointer()
         .hover(|s| s.bg(t.workspace_hover))
         .active(|s| s.bg(t.workspace_active_surface))
-        .tooltip(move |_, cx| cx.new(|_| Tip("New or open workspace", t)).into())
+        .tooltip(move |_, cx| cx.new(|_| Tip("New or open workspace", None, t)).into())
         .child(
             svg()
                 .path("plus")
@@ -177,15 +178,41 @@ pub fn new_workspace_button(t: &'static Theme) -> Stateful<Div> {
                 .text_color(t.workspace_inactive),
         )
 }
-pub(super) struct Tip(pub(super) &'static str, pub(super) &'static Theme);
+pub(super) struct Tip(
+    pub(super) &'static str,
+    pub(super) Option<&'static str>,
+    pub(super) &'static Theme,
+);
 impl Render for Tip {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        surface(self.1)
+        let mut tip = surface(self.2)
+            .flex()
+            .items_center()
+            .gap(px(8.))
             .px(px(8.))
             .py(px(4.))
             .text_size(px(12.))
-            .text_color(self.1.text)
-            .child(self.0)
+            .text_color(self.2.text)
+            .child(self.0);
+        if let Some(shortcut) = self.1 {
+            tip = tip.child(
+                div()
+                    .h(px(17.))
+                    .min_w(px(19.))
+                    .px(px(4.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(4.))
+                    .border_1()
+                    .border_color(self.2.canvas_border)
+                    .bg(self.2.toolbar_hover)
+                    .text_size(px(10.5))
+                    .text_color(self.2.text_muted)
+                    .child(shortcut),
+            );
+        }
+        tip
     }
 }
 pub struct Icons;
